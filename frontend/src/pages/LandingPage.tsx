@@ -1,6 +1,6 @@
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "../icons/Logo";
 import { YoutubeIcon } from "../icons/YoutubeIcon";
 import { TwitterIcon } from "../icons/TwitterIcon";
@@ -18,31 +18,29 @@ export function LandingPage() {
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center">
-              <div className="text-purple-600">
-                <Logo />
-              </div>
-              <span className="ml-2 text-xl font-bold text-gray-900">Ai-Memory</span>
-            </div>
-            <div className="flex items-center gap-1 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+          <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-1 gap-y-2 py-2 sm:gap-x-2">
+            <Link to="/" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-bold text-gray-900 sm:gap-2 sm:text-xl">
+              <span className="text-purple-600 [&>svg]:size-6 sm:[&>svg]:size-8"><Logo /></span>
+              Ai-Memory
+            </Link>
+            <nav aria-label="Account" className="flex flex-wrap items-center gap-1 [&>.theme-toggle]:size-8 sm:gap-3 sm:[&>.theme-toggle]:size-10">
               <ThemeToggle />
-              <Button variant="secondary" size="md" text="Sign In" onClick={() => navigate("/signin")} />
-              <Button variant="primary" size="md" text="Get Started" onClick={() => navigate("/signup")} />
-            </div>
+              <Link to="/signin" className="whitespace-nowrap rounded-md bg-purple-200 px-2 py-2 text-xs font-medium text-purple-600 hover:bg-purple-300 sm:px-4 sm:text-base">Sign In</Link>
+              <Link to="/signup" className="whitespace-nowrap rounded-md bg-purple-600 px-2 py-2 text-xs font-medium text-white hover:bg-purple-700 sm:px-4 sm:text-base">Get Started</Link>
+            </nav>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="pt-20 pb-16 px-4 sm:px-6 lg:px-8">
+      <section className="pt-10 pb-12 px-4 sm:pt-20 sm:pb-16 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <div className="max-w-3xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+            <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold text-gray-900 mb-6">
               Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">AI-Powered Memory</span> Assistant
             </h1>
-            <p className="text-xl text-gray-600 mb-8 leading-relaxed">
+            <p className="text-base sm:text-xl text-gray-600 mb-6 sm:mb-8 leading-relaxed">
               Store your digital content and <strong>query it with AI</strong>. Ask questions about your saved memories and get intelligent answers powered by vector embeddings and advanced AI models.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -52,8 +50,8 @@ export function LandingPage() {
           </div>
 
           {/* Hero Visual */}
-          <div className="mt-16 relative">
-            <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-5xl mx-auto border border-gray-200">
+          <div className="mt-10 sm:mt-16 relative">
+            <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-8 max-w-5xl mx-auto border border-gray-200">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Left Side - Saved Content */}
                 <div>
