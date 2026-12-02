@@ -11,6 +11,7 @@ interface SharedContent {
 }
 
 interface SharedData {
+  name?: string;
   username: string;
   content: SharedContent[];
 }
@@ -33,7 +34,7 @@ export function useSharedContent(hash?: string) {
         setError(null);
 
         // Updated to use the correct route path
-        const response = await axios.get(`${BACKEND_URL}/api/v1/brain/${hash}`);
+        const response = await axios.get(hash.startsWith("c-") ? `${BACKEND_URL}/api/v1/collections/public/${encodeURIComponent(hash.slice(2))}` : `${BACKEND_URL}/api/v1/brain/${encodeURIComponent(hash)}`);
         setSharedData(response.data);
       } catch (error: unknown) {
         console.error("Error fetching shared content:", error);

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Button } from "./Button";
 import { CrossIcon } from "../icons/CrossIcon";
@@ -39,6 +40,7 @@ export function ShareMemoryModal({ open, onClose, shareUrl, onEnableSharing, onD
 
         {/* Content */}
         <div className="p-6">
+          <Link to="/collections" className="block text-purple-700 underline mb-5">Create or manage a named collection</Link>
           {isModalLoading ? (
             // Loading state while checking sharing status
             <div className="space-y-4">
@@ -51,7 +53,7 @@ export function ShareMemoryModal({ open, onClose, shareUrl, onEnableSharing, onD
             // Not shared yet
             <div className="space-y-4">
               <p className="text-gray-600 text-sm">Enable sharing to generate a link that allows others to access your brain.</p>
-              <Button variant="primary" size="md" text={isLoading ? "Enabling..." : "Enable Sharing"} onClick={onEnableSharing} />
+              <Button variant="primary" size="md" text={isLoading ? "Enabling..." : "Share everything"} onClick={onEnableSharing} />
             </div>
           ) : (
             // Already shared

@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Logo } from "../icons/Logo";
@@ -25,7 +26,8 @@ export function LandingPage() {
               </div>
               <span className="ml-2 text-xl font-bold text-gray-900">Ai-Memory</span>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-1 sm:gap-4">
+              <ThemeToggle />
               <Button variant="secondary" size="md" text="Sign In" onClick={() => navigate("/signin")} />
               <Button variant="primary" size="md" text="Get Started" onClick={() => navigate("/signup")} />
             </div>

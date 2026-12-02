@@ -1,3 +1,7 @@
+import { NoteBoard } from "../components/NoteBoard";
+import "./library.css";
+import { DocumentIcon } from "../icons/DocumentIcon";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useState, useEffect } from "react";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
@@ -11,7 +15,7 @@ import { ShareIcon } from "../icons/ShareIcon";
 import { SidebarIcon } from "../icons/SidebarIcon";
 import { QueryIcon } from "../icons/QueryIcon";
 import { Sidebar } from "../components/Sidebar";
-import { useContent } from "../hooks/useContent";
+import { useContent, matchesSearch } from "../hooks/useContent";
 import axios from "axios";
 import { BACKEND_URL } from "../config";
 import { Footer } from "../components/Footer";
@@ -34,11 +38,18 @@ export function Dashboard() {
     type: string;
     description?: string;
   } | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("ai-memory-sidebar") === "collapsed");
+  function toggleSidebar() {
+    const collapsed = !sidebarCollapsed;
+    setSidebarCollapsed(collapsed);
+    localStorage.setItem("ai-memory-sidebar", collapsed ? "collapsed" : "expanded");
+  }
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [shareLoading, setShareLoading] = useState(false);
   const [shareModalLoading, setShareModalLoading] = useState(false);
-  const { content, fetchContent } = useContent(selectedContentType);
+  const [search, setSearch] = useState("");
+  const { content: library, fetchContent } = useContent();
 
   // Check if memory is already shared on component mount
   useEffect(() => {
@@ -229,23 +240,24 @@ export function Dashboard() {
     }
   };
 
+  const content = library.filter(item => (selectedContentType === "home" || item.type === selectedContentType) && matchesSearch(item, search));
   const emptyStateContent = getEmptyStateContent();
 
   return (
-    <div className="relative">
+    <div className="library-ui dashboard-shell relative" data-sidebar-collapsed={sidebarCollapsed}>
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && <div className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />}
 
       {/* Sidebar - Hidden on small screens, overlay on mobile when open */}
-      <div className={`${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 transition-transform duration-300 ease-in-out fixed z-50 md:z-auto`}>
-        <Sidebar onContentTypeChange={handleContentTypeChange} selectedType={selectedContentType} onClose={() => setMobileMenuOpen(false)} />
+      <div className={`${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 transition-transform duration-300 ease-in-out fixed inset-y-0 left-0 z-50 md:z-30 dashboard-sidebar`} data-mobile-open={mobileMenuOpen}>
+        <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} onContentTypeChange={handleContentTypeChange} selectedType={selectedContentType} onClose={() => setMobileMenuOpen(false)} />
       </div>
 
       {/* Main content area */}
-      <div className={`min-h-screen bg-gray-100 transition-all duration-300 ${mobileMenuOpen ? "blur-sm md:blur-none" : ""} ml-0 md:ml-72 flex flex-col`}>
+      <div className={`dashboard-main library-workspace min-h-screen ${mobileMenuOpen ? "blur-sm md:blur-none" : ""} flex flex-col`}>
         {/* Mobile header with menu button */}
         <div className="md:hidden bg-white shadow-sm p-4 flex items-center justify-between">
-          <button onClick={() => setMobileMenuOpen(true)} className="text-gray-700 hover:text-gray-900 transition-colors">
+          <button type="button" aria-label="Open sidebar" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="text-gray-700 hover:text-gray-900 transition-colors">
             <SidebarIcon />
           </button>
           <h1 className="text-lg font-semibold text-gray-800">Ai-Memory</h1>
@@ -253,7 +265,7 @@ export function Dashboard() {
         </div>
 
         {/* Main content */}
-        <div className="flex-1 p-4">
+        <div className="library-dashboard flex-1 min-w-0">
           <CreateContentModel
             open={modalOpen}
             onClose={() => {
@@ -278,21 +290,24 @@ export function Dashboard() {
 
           <QueryModal open={queryModalOpen} onClose={() => setQueryModalOpen(false)} />
 
-          <div className="flex flex-col sm:flex-row justify-end gap-4">
-            <Button startIcon={<QueryIcon />} variant="primary" size="md" text="Query your memory ?" onClick={() => setQueryModalOpen(true)} />
+          <header className="library-toolbar">
+            <Button startIcon={<DocumentIcon />} variant="secondary" size="md" text="Collections" onClick={() => navigate("/collections")} />
+            <Button startIcon={<QueryIcon />} variant="primary" size="md" text="Ask AI" onClick={() => setQueryModalOpen(true)} />
             <Button startIcon={<PlusIcon />} variant="primary" size="md" text="Add content" onClick={() => setModalOpen(true)} />
-            <Button startIcon={<ShareIcon />} variant="secondary" size="md" text="Share Memory" onClick={handleShareModalOpen} />
-            <UserProfile onSignout={handleSignout} />
-          </div>
+            <Button startIcon={<ShareIcon />} variant="secondary" size="md" text="Share memory" onClick={handleShareModalOpen} />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <UserProfile onSignout={handleSignout} />
+            </div>
+          </header>
 
-          {/* Content Section with Border */}
-          <div className="mt-6 bg-white rounded-xl border border-gray-200 shadow-sm p-6 min-h-[400px]">
-            {content.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {content.map(({ _id, type, link, title, description }) => (
-                  <Card key={_id} _id={_id} title={title} link={link} type={type as "link" | "youtube" | "twitter" | "pinterest" | "linkedin" | "instagram" | "document"} description={description} onDelete={handleDeleteClick} onEdit={handleEditClick} />
-                ))}
-              </div>
+          <div className="library-heading"><h1>Your library</h1><p className="collection-muted">{content.length} {content.length === 1 ? "item" : "items"}</p></div>
+          <div className="library-panel">
+            <input type="search" aria-label="Search library" placeholder="Search titles, notes, or domains" className="library-field mb-4" value={search} onChange={e => setSearch(e.target.value)} />
+            {search && !content.length ? <p>No matching items.</p> : content.length > 0 ? (
+              <NoteBoard notes={content} allIds={library.map(item => item._id)} renderNote={({ _id, title, link, type, description }, handle) => (
+                <Card _id={_id} title={title} link={link} type={type} description={description} reorderHandle={handle} onDelete={handleDeleteClick} onEdit={handleEditClick} />
+              )} />
             ) : (
               // Dynamic Empty State
               <div className="flex flex-col items-center justify-center h-full py-16">

@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import { connectDatabase } from "./config/database";
+import collectionRoutes from "./routes/collectionRoutes";
 import authRoutes from "./routes/authRoutes";
 import contentRoutes from "./routes/contentRoutes";
 import brainRoutes from "./routes/brainRoutes";
@@ -47,6 +48,7 @@ app.get("/health", (req, res) => {
 });
 
 // API Routes
+app.use("/api/v1/collections", collectionRoutes);
 app.use("/api/v1", authRoutes);
 app.use("/api/v1/content", contentRoutes);
 app.use("/api/v1/query", queryRoutes);

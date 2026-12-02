@@ -10,6 +10,7 @@ interface SharedContent {
 }
 
 interface SharedData {
+  name?: string;
   username: string;
   content: SharedContent[];
 }
@@ -28,7 +29,7 @@ export function useSharedContent(hash: string | undefined) {
 
     const fetchSharedContent = async () => {
       try {
-        const response = await fetch(`${BACKEND_URL}/api/v1/brain/${hash}`);
+        const response = await fetch(hash.startsWith("c-") ? `${BACKEND_URL}/api/v1/collections/public/${encodeURIComponent(hash.slice(2))}` : `${BACKEND_URL}/api/v1/brain/${encodeURIComponent(hash)}`);
         if (!response.ok) {
           throw new Error("Failed to fetch shared content");
         }

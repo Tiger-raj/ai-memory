@@ -122,7 +122,7 @@ Experience the full application without any setup required! Create an account an
    ```
 
 3. **Environment Variables**
-   Create a `.env` file in the frontend directory:
+   Vite defaults to `http://localhost:5000` in development. To use a different backend, set `VITE_BACKEND_URL` in `frontend/.env.local` and restart Vite:
 
    ```env
    VITE_BACKEND_URL=http://localhost:5000
@@ -147,7 +147,7 @@ Create a new user account.
 
 ```json
 {
-  "username": "string (6-30 chars)",
+  "username": "string (3-20 chars)",
   "password": "string (6-30 chars, uppercase, number, special char)"
 }
 ```
@@ -182,11 +182,13 @@ Add new content to your memory.
 
 Retrieve all your saved content.
 
-#### DELETE `/api/v1/content/:id`
+#### DELETE `/api/v1/content`
 
-Delete specific content item.
+Send the saved item ID in the JSON body as `contentId`.
 
 ### AI Query System
+
+Sign-in and AI queries each allow 10 requests per minute per username or authenticated user, respectively. Excess requests return HTTP 429 with a `Retry-After` header.
 
 #### POST `/api/v1/query`
 
@@ -194,7 +196,7 @@ Query your content with AI.
 
 ```json
 {
-  "query": "string (max 1000 chars)"
+  "query": "string (max 500 chars)"
 }
 ```
 
@@ -282,7 +284,7 @@ ai-memory/
 
 - Index dimension: Configured for Gemini embeddings
 - Namespaces: User-specific isolation
-- Dynamic topK: Intelligent result count based on collection size
+- Retrieval: Up to eight candidates per query, checked against current saved documents
 
 ### AI Model Configuration
 

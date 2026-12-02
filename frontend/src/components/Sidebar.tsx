@@ -14,42 +14,38 @@ import { LinkIcon } from "../icons/LinkIcon";
 interface SidebarProps {
   onContentTypeChange: (contentType: string) => void;
   selectedType: string;
+  collapsed: boolean;
+  onToggle: () => void;
   onClose?: () => void;
 }
 
-export function Sidebar({ onContentTypeChange, selectedType, onClose }: SidebarProps) {
+export function Sidebar({ onContentTypeChange, selectedType, collapsed, onToggle, onClose }: SidebarProps) {
   return (
-    <div className="h-screen bg-white border-r-4 border-purple-200 shadow-lg w-72 left-0 top-0 pl-6 flex flex-col justify-between relative rounded-r-2xl overflow-hidden">
-      {/* Decorative border accent */}
-      <div className="absolute top-0 right-0 h-full w-1 bg-gradient-to-b from-purple-400 via-purple-500 to-purple-600 rounded-full"></div>
-
-      <div>
-        <div className="flex items-center justify-between text-2xl pt-8">
-          <div className="flex items-center">
-            <div className="text-purple-600">
-              <Logo />
-            </div>
-            <span className="ml-2">Ai-Memory</span>
-          </div>
-          {/* Close button for mobile */}
-          {onClose && (
-            <button onClick={onClose} className="md:hidden text-gray-500 hover:text-gray-700 mr-6">
-              <CrossIcon />
-            </button>
-          )}
-        </div>
-        <div className="pt-8 pl-4">
+    <aside className="sidebar-panel" aria-label="Library sidebar">
+      <div className="sidebar-header">
+        <div className="sidebar-brand"><Logo /><span className="sidebar-label">Ai-Memory</span></div>
+        <button type="button" onClick={onToggle} className="sidebar-toggle hidden md:inline-grid"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}
+          aria-controls="library-sidebar-nav" title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+          <span aria-hidden="true">{collapsed ? "›" : "‹"}</span>
+        </button>
+        {onClose && (
+          <button type="button" aria-label="Close sidebar" onClick={onClose} className="sidebar-toggle md:hidden">
+            <CrossIcon />
+          </button>
+        )}
+      </div>
+      <nav id="library-sidebar-nav" className="sidebar-nav" aria-label="Content filters">
           <SideBarItem text="Home" icon={<HomeIcon />} onClick={() => onContentTypeChange("home")} isSelected={selectedType === "home"} />
           <SideBarItem text="Documents" icon={<DocumentIcon />} onClick={() => onContentTypeChange("document")} isSelected={selectedType === "document"} />
-          <SideBarItem text="Youtube" icon={<YoutubeIcon />} onClick={() => onContentTypeChange("youtube")} isSelected={selectedType === "youtube"} />
+          <SideBarItem text="YouTube" icon={<YoutubeIcon />} onClick={() => onContentTypeChange("youtube")} isSelected={selectedType === "youtube"} />
           <SideBarItem text="Twitter" icon={<TwitterIcon />} onClick={() => onContentTypeChange("twitter")} isSelected={selectedType === "twitter"} />
           <SideBarItem text="Pinterest" icon={<PinterestIcon />} onClick={() => onContentTypeChange("pinterest")} isSelected={selectedType === "pinterest"} />
           <SideBarItem text="LinkedIn" icon={<LinkedInIcon />} onClick={() => onContentTypeChange("linkedin")} isSelected={selectedType === "linkedin"} />
           <SideBarItem text="Instagram" icon={<InstagramIcon />} onClick={() => onContentTypeChange("instagram")} isSelected={selectedType === "instagram"} />
           <SideBarItem text="Links" icon={<LinkIcon />} onClick={() => onContentTypeChange("link")} isSelected={selectedType === "link"} />
-        </div>
-      </div>
-      <div className="pl-4 mb-4">
+      </nav>
+      <div className="sidebar-footer">
         <SideBarItem
           text="Logout"
           icon={<LogOutIcon />}
@@ -59,6 +55,6 @@ export function Sidebar({ onContentTypeChange, selectedType, onClose }: SidebarP
           }}
         />
       </div>
-    </div>
+    </aside>
   );
 }

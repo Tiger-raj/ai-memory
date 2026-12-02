@@ -35,7 +35,7 @@ export const createContent = async (req: Request, res: Response) => {
     });
 
     // Insert into Pinecone only if type is "document" and description is not null/empty
-    if (type === "document" && description && description.trim() !== "") {
+    if (description && description.trim() !== "") {
       try {
         const namespace = pc.index(PINECONE_INDEX_NAME, PINECONE_HOST).namespace(user.username);
 
@@ -127,7 +127,7 @@ export const deleteContent = async (req: Request, res: Response) => {
     }
 
     // Delete from Pinecone if it was a document type
-    if (existingContent.type === "document") {
+    if (existingContent.description?.trim()) {
       try {
         const namespace = pc.index(PINECONE_INDEX_NAME, PINECONE_HOST).namespace(user.username);
 
@@ -195,7 +195,7 @@ export const editContent = async (req: Request, res: Response) => {
     }
 
     // Update in Pinecone (only for document type)
-    if (type === "document" && description && description.trim() !== "") {
+    if (description && description.trim() !== "") {
       try {
         const namespace = pc.index(PINECONE_INDEX_NAME, PINECONE_HOST).namespace(user.username);
 

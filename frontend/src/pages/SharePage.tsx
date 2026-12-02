@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card } from "../components/Card";
@@ -20,6 +21,7 @@ export function SharePage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+          <header className="absolute inset-x-0 top-0 flex justify-end p-4"><ThemeToggle /></header>
         <div className="text-center">
           <div className="flex items-center justify-center mb-4">
             <div className="text-purple-600 animate-spin">
@@ -36,6 +38,7 @@ export function SharePage() {
   if (error) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+          <header className="absolute inset-x-0 top-0 flex justify-end p-4"><ThemeToggle /></header>
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -62,7 +65,10 @@ export function SharePage() {
               </div>
               <span className="ml-2 text-xl font-semibold text-gray-800">Ai-Memory</span>
             </div>
-            <Button variant="primary" size="md" text={isLoggedIn ? "Return to Your Memory" : "Sign In"} onClick={() => navigate(isLoggedIn ? "/dashboard" : "/signin")} />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Button variant="primary" size="md" text={isLoggedIn ? "Return to Your Memory" : "Sign In"} onClick={() => navigate(isLoggedIn ? "/dashboard" : "/signin")} />
+            </div>
           </div>
         </div>
       </div>
@@ -71,7 +77,7 @@ export function SharePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Title Section */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">Shared Memory</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">{sharedData?.name || "Shared Memory"}</h1>
           <p className="text-lg text-gray-600">
             Viewing shared memory of <span className="font-semibold text-purple-600">{sharedData?.username}</span>
           </p>

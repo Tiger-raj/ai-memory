@@ -32,6 +32,7 @@ export const shareSchema = z.object({
 });
 
 export const querySchema = z.object({
+  collectionId: z.string().regex(/^[a-f0-9]{24}$/).optional(),
   query: z.string().min(1, "Query is required").max(500, "Query must be at most 500 characters"),
 });
 

@@ -1,3 +1,4 @@
+import { Collections } from "./pages/Collections";
 import { Dashboard } from "./pages/Dashboard";
 import { Signin } from "./pages/Signin";
 import { Signup } from "./pages/Signup";
@@ -37,6 +38,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/collections" element={<ProtectedRoute><Collections /></ProtectedRoute>} />
         <Route path="/brain/:hash" element={<SharePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

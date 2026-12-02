@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
@@ -89,7 +90,8 @@ export function Signin() {
               </div>
               <span className="ml-2 text-xl font-bold text-gray-900">Ai-Memory</span>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-1 sm:gap-4">
+              <ThemeToggle />
               <Button variant="secondary" size="md" text="Sign Up" onClick={() => navigate("/signup")} />
               <Button variant="secondary" size="md" text="Home" onClick={() => navigate("/")} />
             </div>

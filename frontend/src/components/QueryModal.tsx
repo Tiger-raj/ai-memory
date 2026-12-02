@@ -6,18 +6,20 @@ import axios from "axios";
 import { BACKEND_URL } from "../config";
 
 interface QueryModalProps {
+  collectionId?: string;
+  collectionName?: string;
   open: boolean;
   onClose: () => void;
 }
 
-export function QueryModal({ open, onClose }: QueryModalProps) {
+export function QueryModal({ open, onClose, collectionId, collectionName }: QueryModalProps) {
   const queryRef = useRef<HTMLTextAreaElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [response, setResponse] = useState<string>("");
   const [hasQueried, setHasQueried] = useState(false);
   const [queryInfo, setQueryInfo] = useState<{
     query: string;
-    sourceCount: number;
+    sources: { id: string; title: string; text: string }[];
   } | null>(null);
 
   const handleQuery = async () => {
@@ -28,6 +30,7 @@ export function QueryModal({ open, onClose }: QueryModalProps) {
       return;
     }
 
+    setQueryInfo(null);
     setIsLoading(true);
     setHasQueried(true);
     setResponse("");
@@ -35,7 +38,7 @@ export function QueryModal({ open, onClose }: QueryModalProps) {
     try {
       const response = await axios.post(
         `${BACKEND_URL}/api/v1/query`,
-        { query },
+        { query, collectionId },
         {
           headers: {
             "Content-Type": "application/json",
@@ -47,11 +50,11 @@ export function QueryModal({ open, onClose }: QueryModalProps) {
       setResponse(response.data.response);
       setQueryInfo({
         query: response.data.query,
-        sourceCount: response.data.sourceCount,
+        sources: response.data.sources ?? [],
       });
     } catch (error) {
       console.error("Error processing query:", error);
-      setResponse("Sorry, I encountered an error while processing your query. Please try again. Make sure to have at least 3 non-empty description notes in your memory with type as document.");
+      setResponse(axios.isAxiosError(error) && error.response?.data?.message || "Unable to query your saved notes. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -80,7 +83,7 @@ export function QueryModal({ open, onClose }: QueryModalProps) {
               <QueryIcon />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Query Your Memory</h3>
+              <h3 className="text-lg font-semibold text-gray-900">{collectionName ? "Ask about " + collectionName : "Query Your Memory"}</h3>
               <p className="text-sm text-gray-500">Powered by AI</p>
             </div>
           </div>
@@ -94,9 +97,9 @@ export function QueryModal({ open, onClose }: QueryModalProps) {
           {/* Query Input */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Ask AI about your saved content</label>
-            <textarea ref={queryRef} placeholder="What are the health benefits of eating fruits?" className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-vertical" rows={3} maxLength={1000} />
-            <p className="text-xs text-gray-500 mt-1">Maximum 1000 characters</p>
-            <p className="text-sm text-red-600 mt-2">📝 Currently, queries are only supported for document-type content in your memory having non-empty descriptions.</p>
+            <textarea ref={queryRef} placeholder="What are the health benefits of eating fruits?" className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-vertical" rows={3} maxLength={500} />
+            <p className="text-xs text-gray-500 mt-1">Maximum 500 characters</p>
+            <p className="text-sm text-red-600 mt-2">AI can search items of any type with a saved note.</p>
           </div>
 
           {/* Send Button */}
@@ -155,7 +158,12 @@ export function QueryModal({ open, onClose }: QueryModalProps) {
                     <p className="text-sm text-purple-800">
                       <span className="font-medium">Query:</span> {queryInfo.query}
                     </p>
-                    <p className="text-xs text-purple-600 mt-1">Found insights from {queryInfo.sourceCount} of your saved items</p>
+                    {queryInfo.sources.map((source, index) => (
+                      <details key={source.id} className="mt-2 text-sm text-purple-900">
+                        <summary className="cursor-pointer">[{index + 1}] {source.title}</summary>
+                        <p className="mt-1 whitespace-pre-wrap">{source.text}</p>
+                      </details>
+                    ))}
                   </div>
                 )}
                 <div className="bg-white border border-gray-200 rounded-lg p-4">

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useState, useEffect } from "react";
 import { DeleteIcon } from "../icons/DeleteIcon";
 import { LinkIcon } from "../icons/LinkIcon";
@@ -16,11 +17,12 @@ interface CardProps {
   link: string;
   type: string;
   description?: string;
+  reorderHandle?: ReactNode;
   onDelete: (id: string, title: string) => void;
   onEdit: (content: { _id: string; title: string; link: string; type: string; description?: string }) => void;
 }
 
-export function Card({ _id, title, link, type, description = "", onDelete, onEdit }: CardProps) {
+export function Card({ _id, title, link, type, description = "", reorderHandle, onDelete, onEdit }: CardProps) {
   const isDeleteDisabled = !onDelete || onDelete.toString() === "() => {}";
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
@@ -28,7 +30,7 @@ export function Card({ _id, title, link, type, description = "", onDelete, onEdi
   useEffect(() => {
     if (type === "twitter" && link && window.twttr) {
       // Force Twitter widgets to render
-      window.twttr.widgets.load();
+      window.twttr.widgets?.load();
     }
   }, [type, link]);
 
@@ -80,10 +82,14 @@ export function Card({ _id, title, link, type, description = "", onDelete, onEdi
 
   const shouldShowReadMore = description && description.length > 120;
 
+  const typeBadgeClass = "inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 cursor-pointer hover:bg-purple-100 hover:text-purple-800 transition-colors";
+  const typeBadge = <><span aria-hidden="true">{getTypeIcon()}</span>{getTypeName()}</>;
+
   return (
-    <div>
-      <div className="bg-white rounded-md border border-gray-300 p-4 w-full min-h-48">
+    <div className="content-card">
+      <div className="content-card-panel bg-white rounded-md border border-gray-300 p-4 w-full min-h-48">
         <div className="flex justify-between mb-4">
+          {reorderHandle}
           <div className="flex items-center flex-1 min-w-0">
             <div className="text-gray-500 pr-2 flex-shrink-0 cursor-pointer hover:text-purple-600 transition-colors" onClick={() => onEdit({ _id, title, link, type, description })} title="Edit content">
               <EditIcon />
@@ -91,13 +97,6 @@ export function Card({ _id, title, link, type, description = "", onDelete, onEdi
             <span className="truncate">{title}</span>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            {link && (
-              <div className="text-gray-500 pr-2">
-                <a href={link} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
-                  <LinkIcon />
-                </a>
-              </div>
-            )}
             {!isDeleteDisabled && (
               <div className="text-gray-500 pr-2 hover:text-red-500 cursor-pointer" onClick={() => onDelete(_id, title)}>
                 <DeleteIcon />
@@ -106,15 +105,20 @@ export function Card({ _id, title, link, type, description = "", onDelete, onEdi
           </div>
         </div>
 
-        {/* Content Type Display */}
         <div className="mb-3">
-          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 cursor-pointer hover:bg-purple-100 hover:text-purple-800 transition-colors" onClick={() => setShowDetailsModal(true)} title="View details">
-            <span className="mr-1">{getTypeIcon()}</span>
-            {getTypeName()}
-          </span>
+          {link ? (
+            <a className={typeBadgeClass} href={link} target="_blank" rel="noopener noreferrer"
+              aria-label={`Open ${getTypeName()} link for ${title} in a new tab`}>
+              {typeBadge}
+            </a>
+          ) : (
+            <button type="button" className={typeBadgeClass} onClick={() => setShowDetailsModal(true)} aria-label={`View details for ${title}`}>
+              {typeBadge}
+            </button>
+          )}
         </div>
 
-        <div className="mb-4">
+        <div className="content-card-body space-y-3">
           {type === "youtube" && link && <iframe className="w-full aspect-video" src={link.includes("youtu.be/") ? link.replace("youtu.be/", "www.youtube.com/embed/") : link.replace("watch?v=", "embed/")} title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
 
           {type === "twitter" && link && (
@@ -125,8 +129,6 @@ export function Card({ _id, title, link, type, description = "", onDelete, onEdi
             </div>
           )}
 
-          {type === "document" && !link && <div className="bg-gray-50 p-3 rounded border text-gray-600 text-sm">Text document without external link</div>}
-
           {(type === "pinterest" || type === "linkedin" || type === "instagram" || type === "link") && link && (
             <div className="bg-blue-50 p-3 rounded border">
               <a href={link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 text-sm break-all">
@@ -134,28 +136,20 @@ export function Card({ _id, title, link, type, description = "", onDelete, onEdi
               </a>
             </div>
           )}
+
+          {/* Description */}
+          {description && (
+            <div className="p-3 bg-gray-50 rounded border">
+              <p className="text-sm text-gray-700 leading-relaxed [overflow-wrap:anywhere]">{reorderHandle ? description : truncateDescription(description)}</p>
+            </div>
+          )}
         </div>
 
-        {/* Description */}
-        {description && (
-          <div className="mt-3 p-3 bg-gray-50 rounded border">
-            <p className="text-sm text-gray-700 leading-relaxed">{truncateDescription(description)}</p>
-            {shouldShowReadMore && (
-              <button onClick={() => setShowDetailsModal(true)} className="text-purple-600 hover:text-purple-800 text-sm font-medium mt-2 transition-colors">
-                Read more
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* View Details Button for cards without description or short description */}
-        {(!description || description.length <= 120) && (
-          <div className="mt-3 text-center">
-            <button onClick={() => setShowDetailsModal(true)} className="text-purple-600 hover:text-purple-800 text-sm font-medium transition-colors">
-              View Details
-            </button>
-          </div>
-        )}
+        <div className="content-card-footer mt-3 text-center">
+          <button type="button" onClick={() => setShowDetailsModal(true)} className="text-purple-600 hover:text-purple-800 text-sm font-medium transition-colors">
+            {shouldShowReadMore && !reorderHandle ? "Read more" : "View Details"}
+          </button>
+        </div>
       </div>
 
       {/* Content Details Modal */}
