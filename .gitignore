@@ -30,3 +30,6 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+# Verified TinyASR downloads
+frontend/public/tinyasr/*.gz
+frontend/public/tinyasr/*.wasm

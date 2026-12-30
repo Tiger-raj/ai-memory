@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useDictation } from "../voice/useDictation";
 import { Button } from "./Button";
 import { CrossIcon } from "../icons/CrossIcon";
 import { QueryIcon } from "../icons/QueryIcon";
@@ -21,6 +22,20 @@ export function QueryModal({ open, onClose, collectionId, collectionName }: Quer
     query: string;
     sources: { id: string; title: string; text: string }[];
   } | null>(null);
+
+  const voice = useDictation(open, text => {
+    const field = queryRef.current;
+    if (!field) return "";
+    const combined = [field.value.trimEnd(), text].filter(Boolean).join(" ");
+    field.value = combined.slice(0, field.maxLength);
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+    return combined.length > field.maxLength
+      ? "Transcript shortened to 500 characters. Review before sending."
+      : "Review your question before sending.";
+  });
+  const busy = voice.phase !== "idle";
+  const recording = voice.phase === "recording";
 
   const handleQuery = async () => {
     const query = queryRef.current?.value?.trim();
@@ -96,15 +111,36 @@ export function QueryModal({ open, onClose, collectionId, collectionName }: Quer
         <div className="p-6 space-y-6 max-h-[calc(90vh-120px)] overflow-y-auto">
           {/* Query Input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Ask AI about your saved content</label>
-            <textarea ref={queryRef} placeholder="What are the health benefits of eating fruits?" className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-vertical" rows={3} maxLength={500} />
-            <p className="text-xs text-gray-500 mt-1">Maximum 500 characters</p>
+            <label htmlFor="memory-question" className="block text-sm font-medium text-gray-700 mb-2">Ask AI about your saved content</label>
+            <textarea id="memory-question" ref={queryRef} placeholder="What are the health benefits of eating fruits?" className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-vertical" rows={3} maxLength={500} />
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              <button type="button" onClick={voice.toggle} disabled={isLoading}
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium disabled:opacity-50 ${recording ? "bg-red-600 text-white" : "bg-purple-100 text-purple-800 hover:bg-purple-200"}`}>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  {busy ? <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" /> : <>
+                    <rect x="9" y="2" width="6" height="13" rx="3" />
+                    <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6" />
+                  </>}
+                </svg>
+                {recording ? "Stop recording" : busy ? "Cancel" : "Dictate"}
+              </button>
+              <select aria-label="Speech language" value={voice.language} disabled={busy}
+                onChange={event => voice.setLanguage(event.target.value)}
+                className="rounded-lg border border-gray-300 p-2 text-sm">
+                <option value="en">English</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+              </select>
+              <span className="ml-auto text-xs text-gray-500">500 characters max</span>
+            </div>
+            <p role="status" className="text-xs text-gray-600 mt-2">
+              {voice.message || "Audio stays on this device. First use downloads about 33 MB per language."}
+            </p>
             <p className="text-sm text-red-600 mt-2">AI can search items of any type with a saved note.</p>
           </div>
 
           {/* Send Button */}
           <div className="flex justify-center">
-            <Button variant="primary" size="md" text={isLoading ? "Processing..." : "Send Query"} onClick={handleQuery} loading={isLoading} startIcon={<QueryIcon />} />
+            <Button variant="primary" size="md" text={isLoading ? "Processing..." : "Send Query"} onClick={handleQuery} loading={isLoading || busy} startIcon={<QueryIcon />} />
           </div>
 
           {/* Response Box */}

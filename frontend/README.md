@@ -52,3 +52,27 @@ export default tseslint.config({
   },
 })
 ```
+
+## Voice questions
+
+Open **Ask AI**, select English or Hindi, choose **Dictate**, and grant microphone access.
+Choose **Stop recording** or wait for the 60-second limit. Dictation appends to your
+draft. Review the text in the 500-character question field before choosing **Send Query**.
+Closing the dialog discards the recording. The same controls work in collections.
+
+- Use HTTPS or localhost in a modern browser with MediaRecorder, WebAssembly SIMD
+  and DecompressionStream. Audio is processed locally and never posted to the API.
+- On a clean checkout, `npm run dev` and `npm run build` fetch about 65 MiB from
+  the pinned TinyASR GitHub revision and verify SHA-256 checksums. Subsequent runs
+  reuse verified files. Deploy the entire Vite output including `dist/tinyasr/`.
+- After recording, the worker downloads only the chosen language and shared runtime
+  files from your site. Cache Storage holds these assets, never audio or transcripts.
+  If storage is blocked or evicted the browser can download them again.
+- When upgrading TinyASR, update the revision and checksums in
+  `scripts/prepare-voice.mjs`, the worker cache version, and the notices in
+  `public/tinyasr/`. Check the ABI against the upstream web example.
+
+To smoke-test caching, record once per language, then block requests to
+`*/tinyasr/*` in browser developer tools and repeat. Confirm the transcript remains
+editable and only the edited text and optional collection ID are sent to the query API.
+Also check denied microphone permission leaves typed queries usable.
