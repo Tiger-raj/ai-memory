@@ -1,0 +1,33 @@
+.recording-waveform {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 30px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #b64998 10%, transparent);
+}
+
+.recording-waveform__bar {
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #c42e69, #7c3dbf);
+  transform-origin: center;
+  animation: recording-wave 1.45s ease-in-out infinite;
+}
+
+[data-theme="dark"] .recording-waveform__bar {
+  background: linear-gradient(180deg, #fb8baa, #bca0ff);
+}
+
+@keyframes recording-wave {
+  0%, 100% { transform: scaleY(.42); opacity: .65; }
+  42% { transform: scaleY(1); opacity: 1; }
+  70% { transform: scaleY(.66); opacity: .84; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording-waveform__bar { animation: none; }
+}

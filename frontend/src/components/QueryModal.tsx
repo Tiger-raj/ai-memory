@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { RecordingWaveform } from "../voice/RecordingWaveform";
 import { useDictation } from "../voice/useDictation";
 import { Button } from "./Button";
 import { CrossIcon } from "../icons/CrossIcon";
@@ -140,9 +141,12 @@ export function QueryModal({ open, onClose, collectionId, collectionName }: Quer
               </select>
               <span className="ml-auto text-xs text-gray-500">500 characters max</span>
             </div>
-            <p role="status" className="text-xs text-gray-600 mt-2">
-              {voice.message || "Audio stays on this device. First use downloads about 33 MB per language."}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              {recording && <RecordingWaveform />}
+              <p role="status" className="text-xs text-gray-600">
+                {voice.message || "Audio stays on this device. First use downloads about 33 MB per language."}
+              </p>
+            </div>
             <p className="text-sm text-gray-600 mt-2">Ask about content that has a saved note.</p>
           </div>
 
