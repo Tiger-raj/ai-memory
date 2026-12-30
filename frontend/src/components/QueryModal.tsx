@@ -19,8 +19,8 @@ export function QueryModal({ open, onClose, collectionId, collectionName }: Quer
   const [response, setResponse] = useState<string>("");
   const [hasQueried, setHasQueried] = useState(false);
   const [queryInfo, setQueryInfo] = useState<{
-    query: string;
-    sources: { id: string; title: string; text: string }[];
+    generated: boolean;
+    sources: { id: string; title: string; text: string; citation: number }[];
   } | null>(null);
 
   const voice = useDictation(open, text => {
@@ -62,10 +62,18 @@ export function QueryModal({ open, onClose, collectionId, collectionName }: Quer
         }
       );
 
-      setResponse(response.data.response);
+      const answer: string = response.data.response;
+      const generated = response.data.generated !== false;
+      const citations = new Set(
+        Array.from(answer.matchAll(/\[\s*(\d+(?:\s*,\s*\d+)*)\s*\]/g))
+          .flatMap(match => match[1].split(",").map(Number)),
+      );
+      const sources: { id: string; title: string; text: string }[] = response.data.sources ?? [];
+      setResponse(answer);
       setQueryInfo({
-        query: response.data.query,
-        sources: response.data.sources ?? [],
+        generated,
+        sources: sources.map((source, index) => ({ ...source, citation: index + 1 }))
+          .filter(source => !generated || citations.has(source.citation)),
       });
     } catch (error) {
       console.error("Error processing query:", error);
@@ -135,7 +143,7 @@ export function QueryModal({ open, onClose, collectionId, collectionName }: Quer
             <p role="status" className="text-xs text-gray-600 mt-2">
               {voice.message || "Audio stays on this device. First use downloads about 33 MB per language."}
             </p>
-            <p className="text-sm text-red-600 mt-2">AI can search items of any type with a saved note.</p>
+            <p className="text-sm text-gray-600 mt-2">Ask about content that has a saved note.</p>
           </div>
 
           {/* Send Button */}
@@ -189,24 +197,25 @@ export function QueryModal({ open, onClose, collectionId, collectionName }: Quer
             {/* Response State */}
             {response && !isLoading && (
               <div className="space-y-4">
-                {queryInfo && (
-                  <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mb-4">
-                    <p className="text-sm text-purple-800">
-                      <span className="font-medium">Query:</span> {queryInfo.query}
-                    </p>
-                    {queryInfo.sources.map((source, index) => (
+                <div className="bg-white border border-gray-200 rounded-lg p-4">
+                  <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{response}</p>
+                </div>
+                {queryInfo && queryInfo.sources.length > 0 && (
+                  <section aria-label={queryInfo.generated ? "Cited notes" : "Matching notes"}
+                    className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                    <h5 className="text-sm font-semibold text-purple-800">
+                      {queryInfo.generated ? "Cited notes" : "Matching notes"}
+                    </h5>
+                    {queryInfo.sources.map(source => (
                       <details key={source.id} className="mt-2 text-sm text-purple-900">
-                        <summary className="cursor-pointer">[{index + 1}] {source.title}</summary>
+                        <summary className="cursor-pointer">
+                          {queryInfo.generated ? `[${source.citation}] ` : ""}{source.title}
+                        </summary>
                         <p className="mt-1 whitespace-pre-wrap">{source.text}</p>
                       </details>
                     ))}
-                  </div>
+                  </section>
                 )}
-                <div className="bg-white border border-gray-200 rounded-lg p-4">
-                  <div className="prose prose-sm max-w-none">
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{response}</p>
-                  </div>
-                </div>
               </div>
             )}
           </div>
